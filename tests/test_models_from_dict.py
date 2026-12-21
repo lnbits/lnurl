@@ -79,6 +79,17 @@ class TestLnurlResponse:
         assert res.metadata.text == "lorem ipsum blah blah"
         assert res.metadata.h == "d824d0ea606c5a9665279c31cf185528a8df2875ea93f1f75e501e354b33e90a"
 
+    def test_pay_ignores_unknown_fields(self):
+        res = LnurlResponse.from_dict({**self.pay_res, "ownershipVerify": "https://lnurl.bigsun.xyz/ownership"})
+        assert isinstance(res, LnurlPayResponse)
+        assert "ownershipVerify" not in res.dict()
+
+    def test_pay_with_unknown_fields_is_still_validated(self):
+        with pytest.raises(LnurlResponseException, match="cannot be less than"):
+            LnurlResponse.from_dict(
+                {**self.pay_res, "minSendable": 400000, "ownershipVerify": "https://lnurl.bigsun.xyz/ownership"}
+            )
+
     def test_pay_invalid_metadata(self):
         with pytest.raises(LnurlResponseException):
             LnurlResponse.from_dict(self.pay_res_invalid)
