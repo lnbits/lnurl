@@ -178,6 +178,10 @@ class LnurlPayerData(LnurlBaseModel):
 
 
 class LnurlPayResponse(LnurlResponseModel):
+    # Services keep adding top-level fields to the pay request as LUDs and extensions appear. Ignore
+    # the ones this model does not know, so a new field does not make every payment to that service fail.
+    model_config = ConfigDict(extra="ignore")
+
     tag: LnurlResponseTag = LnurlResponseTag.payRequest
     callback: CallbackUrl
     minSendable: MilliSatoshi = Field(gt=0)
